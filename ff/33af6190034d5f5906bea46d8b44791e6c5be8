@@ -1,0 +1,21 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "ff33af6190034d5f5906bea46d8b44791e6c5be8",
+  "prompts": {
+    "4e3f5076c229c638": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e2bc5e4-720b-46f5-a8aa-71ff64ba13ca",
+        "model": "claude-opus-4-7"
+      },
+      "human_author": "jinxiao.peng",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 5,
+      "accepted_lines": 0,
+      "overriden_lines": 0
+    }
+  }
+}
