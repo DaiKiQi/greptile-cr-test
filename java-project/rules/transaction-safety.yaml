@@ -1,0 +1,37 @@
+rule_id: "TXN-001"
+title: "Multi-table writes must use transactions"
+severity: "P0"
+category: "data-integrity"
+language: ["java"]
+constraint_type: "hard_constraint"
+pattern_description: |
+  Multiple DAO write operations (insert, update, delete) that affect
+  different tables must be wrapped in a single database transaction.
+  Without transaction wrapping, partial failures can leave data in
+  an inconsistent state (e.g., order marked REFUNDED but payment
+  not updated, or vice versa).
+detection_hints:
+  - "Multiple DAO calls without shared Connection"
+  - "setAutoCommit(false) missing before multi-table writes"
+  - "No rollback in catch block"
+keywords:
+  - "transaction"
+  - "commit"
+  - "rollback"
+  - "setAutoCommit"
+  - "Connection"
+examples:
+  bad: |
+    orderDao.updateStatus(orderId, REFUNDED);
+    paymentDao.updateRefundedAmount(paymentId, amount);
+    // No transaction - if second call fails, order is REFUNDED but payment not updated
+  good: |
+    conn.setAutoCommit(false);
+    try {
+        orderDao.updateStatus(conn, orderId, REFUNDED);
+        paymentDao.updateRefundedAmount(conn, paymentId, amount);
+        conn.commit();
+    } catch (SQLException e) {
+        conn.rollback();
+        throw e;
+    }

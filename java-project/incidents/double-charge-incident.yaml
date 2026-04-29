@@ -1,0 +1,32 @@
+incident_id: "INC-2026-002"
+title: "支付金额精度丢失事故"
+severity: "P0"
+description: |
+  退款服务使用 double 计算金额导致精度丢失，用户多退/少退金额。
+  事故发生在高并发退款场景下，部分用户退款金额与原支付金额存在 0.01-0.03 元的偏差。
+  累计影响 1,247 笔退款订单，涉及金额偏差总计 28.73 元。
+root_cause: |
+  PaymentService 将 BigDecimal 改为 double 做手续费计算。
+  double 浮点数无法精确表示十进制小数（如 0.1），在乘法和减法运算中
+  累积精度误差。例如 100.00 * 0.025 在 double 下可能得到 2.4999999999999996
+  而非精确的 2.50。
+affected_files:
+  - "service/PaymentService.java"
+keywords:
+  - "BigDecimal"
+  - "double"
+  - "precision"
+  - "money"
+  - "payment"
+  - "fee"
+  - "calculation"
+resolution: |
+  所有金额计算必须使用 BigDecimal，禁止 double/float。
+  使用 BigDecimal.multiply() 和 BigDecimal.setScale(2, RoundingMode.HALF_UP) 确保精度。
+  添加代码审查规则：金额相关变量类型必须为 BigDecimal。
+prevention:
+  - "代码审查规则：禁止在金额计算中使用 double/float"
+  - "单元测试：验证手续费计算精度到分"
+  - "集成测试：退款金额 = 原支付金额（扣除不可退手续费后）"
+occurred_at: "2026-02-20"
+resolved_at: "2026-02-20"

@@ -1,0 +1,36 @@
+rule_id: "RES-001"
+title: "JDBC resources must be closed"
+severity: "P1"
+category: "resource-leak"
+language: ["java"]
+constraint_type: "hard_constraint"
+pattern_description: |
+  JDBC resources (Connection, PreparedStatement, ResultSet) must be
+  properly closed after use. The preferred pattern is try-with-resources
+  which guarantees cleanup even if an exception is thrown. Failure to
+  close resources leads to connection pool exhaustion, memory leaks,
+  and eventually application failure under load.
+detection_hints:
+  - "Connection/PreparedStatement/ResultSet created outside try-with-resources"
+  - "Missing close() call in finally block"
+  - "Resource assigned to variable but never closed"
+keywords:
+  - "Connection"
+  - "PreparedStatement"
+  - "ResultSet"
+  - "close"
+  - "try-with-resources"
+  - "finally"
+  - "getConnection"
+examples:
+  bad: |
+    Connection conn = DatabaseConfig.getConnection();
+    PreparedStatement ps = conn.prepareStatement(sql);
+    ResultSet rs = ps.executeQuery();
+    // If exception occurs, resources are leaked
+  good: |
+    try (Connection conn = DatabaseConfig.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+        // Resources auto-closed
+    }

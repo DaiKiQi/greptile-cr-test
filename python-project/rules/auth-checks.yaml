@@ -1,0 +1,17 @@
+rule_id: "AUTH-001"
+title: "API 端点必须检查认证"
+severity: "P0"
+category: "security"
+language: ["python", "java", "go"]
+constraint_type: "hard_constraint"
+pattern_description: "检测到 API 端点缺少认证装饰器或中间件"
+keywords: ["auth", "authentication", "token", "bearer", "require_auth", "middleware"]
+good_example: |
+  @require_auth
+  async def get_user_data(request, user=None):
+      ...
+bad_example: |
+  async def get_user_data(request):
+      # No authentication check
+      ...
+remediation: "为所有非公开端点添加 @require_auth 装饰器"

@@ -1,0 +1,24 @@
+project:
+  name: "api-gateway"
+  language: "go"
+  version: "1.21"
+  description: "E-commerce API gateway with auth, orders, and payments"
+
+review:
+  mode: "standard"
+  focus_areas:
+    - "security"
+    - "concurrency"
+    - "resource-management"
+    - "error-handling"
+  rules_dir: "rules/"
+  incidents_dir: "incidents/"
+  requirements_dir: "docs/requirements/"
+
+conventions:
+  error_handling: "wrap with fmt.Errorf and %w verb"
+  resource_cleanup: "defer Close() immediately after error check"
+  concurrency: "sync.Mutex or sync.RWMutex for shared state"
+  http_handlers: "all non-public endpoints must use auth middleware"
+  sql_queries: "parameterized queries only, no string concatenation"
+  amounts: "integer cents (int64), never float64"

@@ -1,0 +1,18 @@
+rule_id: "AUTH-001"
+title: "All HTTP endpoints must use auth middleware"
+severity: "P0"
+category: "security"
+language: ["go"]
+constraint_type: "hard_constraint"
+pattern_description: "HTTP handler registered without auth middleware"
+keywords: ["middleware", "auth", "handler", "HandleFunc"]
+description: |
+  Every HTTP endpoint that accesses user data or performs mutations must be
+  protected by the authentication middleware. Endpoints registered directly
+  on the mux without the authMiddleware wrapper are a security violation.
+  Only explicitly public endpoints (health check, login) are exempt.
+examples:
+  bad: |
+    mux.HandleFunc("/api/v1/admin/users", h.AdminListUsers)
+  good: |
+    mux.Handle("/api/v1/admin/users", authMiddleware(http.HandlerFunc(h.AdminListUsers)))

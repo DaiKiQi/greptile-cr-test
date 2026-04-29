@@ -1,0 +1,24 @@
+rule_id: "DEFER-001"
+title: "Resources must be closed with defer"
+severity: "P1"
+category: "resource-leak"
+language: ["go"]
+constraint_type: "hard_constraint"
+pattern_description: "sql.Rows or os.File opened without defer Close()"
+keywords: ["defer", "Close", "sql.Rows", "os.File"]
+description: |
+  All resources that implement io.Closer (sql.Rows, os.File, http.Response.Body,
+  net.Conn, etc.) must be closed using a defer statement immediately after the
+  error check on the opening call. Failure to do so causes resource leaks that
+  can exhaust file descriptors or database connections under load.
+examples:
+  bad: |
+    rows, err := db.Query("SELECT ...")
+    if err != nil { return err }
+    // Missing: defer rows.Close()
+    for rows.Next() { ... }
+  good: |
+    rows, err := db.Query("SELECT ...")
+    if err != nil { return err }
+    defer rows.Close()
+    for rows.Next() { ... }

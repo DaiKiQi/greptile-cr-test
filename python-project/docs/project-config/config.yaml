@@ -1,0 +1,11 @@
+project_name: "e-commerce-order-system"
+language: "python"
+framework: "fastapi"
+review_focus:
+  - "data-integrity"
+  - "security"
+  - "error-handling"
+  - "performance"
+rules_dir: "rules/"
+incidents_dir: "incidents/"
+test_dir: "tests/"

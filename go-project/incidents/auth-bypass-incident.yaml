@@ -1,0 +1,31 @@
+incident_id: "INC-2026-003"
+title: "Authentication middleware bypass incident"
+severity: "P0"
+description: |
+  A newly added admin endpoint for bulk user management was registered
+  directly on the HTTP mux without the authMiddleware wrapper. This allowed
+  unauthenticated requests to access and modify user data. The endpoint
+  was live in production for approximately 6 hours before detection.
+root_cause: |
+  The handler registration in user_handler.go used mux.HandleFunc() instead
+  of mux.Handle() with authMiddleware wrapping. The code review missed this
+  because the file had many existing correctly-wrapped routes, and the new
+  route was added at the bottom of the function.
+affected_files:
+  - "internal/handler/user_handler.go"
+keywords:
+  - "auth"
+  - "middleware"
+  - "bypass"
+  - "unauthorized"
+  - "HandleFunc"
+  - "admin"
+resolution: |
+  All non-public endpoints must be registered through the authMiddleware
+  wrapper function. The RegisterRoutes method should be the single point
+  of route registration to prevent accidental bypass.
+prevention:
+  - "Add linting rule to detect HandleFunc calls without middleware wrapping"
+  - "Require explicit allowlist for public endpoints in code review"
+occurred_at: "2026-01-10"
+resolved_at: "2026-01-10"

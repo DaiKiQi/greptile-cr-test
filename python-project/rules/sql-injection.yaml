@@ -1,0 +1,13 @@
+rule_id: "SEC-001"
+title: "SQL 查询必须使用参数化绑定"
+severity: "P0"
+category: "security"
+language: ["python", "java", "go"]
+constraint_type: "hard_constraint"
+pattern_description: "检测到 SQL 查询使用字符串拼接或 f-string 而非参数化绑定"
+keywords: ["sql", "query", "injection", "f-string", "format", "concatenation", "parameterized"]
+good_example: |
+  cursor.execute("SELECT * FROM orders WHERE order_id = ?", (order_id,))
+bad_example: |
+  cursor.execute(f"SELECT * FROM orders WHERE order_id = '{order_id}'")
+remediation: "使用参数化查询（? 占位符 + 参数元组），不要用字符串拼接"

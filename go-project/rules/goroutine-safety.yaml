@@ -1,0 +1,34 @@
+rule_id: "GOROUTINE-001"
+title: "Goroutines must have cancellation mechanism"
+severity: "P1"
+category: "concurrency"
+language: ["go"]
+constraint_type: "focus_rule"
+pattern_description: "go func() without context or done channel"
+keywords: ["goroutine", "go func", "context", "cancel", "done"]
+description: |
+  Every goroutine started with `go func()` must have a mechanism for
+  graceful shutdown. Acceptable patterns include:
+  - Accepting a context.Context and selecting on ctx.Done()
+  - Reading from a done/quit channel
+  - Using sync.WaitGroup with a bounded lifecycle
+  Goroutines without cancellation mechanisms cause goroutine leaks during
+  shutdown and make the program difficult to test.
+examples:
+  bad: |
+    go func() {
+        for {
+            processItem()
+        }
+    }()
+  good: |
+    go func() {
+        for {
+            select {
+            case <-ctx.Done():
+                return
+            case item := <-ch:
+                processItem(item)
+            }
+        }
+    }()

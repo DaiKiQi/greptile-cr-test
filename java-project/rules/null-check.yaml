@@ -1,0 +1,35 @@
+rule_id: "NULL-001"
+title: "DAO return values must be null-checked"
+severity: "P1"
+category: "bug"
+language: ["java"]
+constraint_type: "focus_rule"
+pattern_description: |
+  Methods that return entities from the database (e.g., getOrderById,
+  getPaymentById, getUserById) may return null when the entity is not
+  found. Callers must check for null before accessing fields or methods
+  on the returned object. Failing to do so results in NullPointerException
+  at runtime.
+detection_hints:
+  - "DAO.getXxxById() result used without null check"
+  - "Chained method call on DAO return value"
+  - "Field access on possibly-null DAO result"
+keywords:
+  - "null"
+  - "NullPointerException"
+  - "getOrder"
+  - "getPayment"
+  - "getUser"
+  - "getUserById"
+  - "getOrderById"
+  - "getPaymentById"
+examples:
+  bad: |
+    Order order = orderDao.getOrderById(orderId);
+    order.getStatus(); // NPE if order is null
+  good: |
+    Order order = orderDao.getOrderById(orderId);
+    if (order == null) {
+        throw new IllegalArgumentException("Order not found: " + orderId);
+    }
+    order.getStatus();

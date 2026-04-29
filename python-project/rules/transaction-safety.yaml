@@ -1,0 +1,16 @@
+rule_id: "TXN-001"
+title: "多表写入必须使用事务"
+severity: "P0"
+category: "data-integrity"
+language: ["python", "java", "go"]
+constraint_type: "hard_constraint"
+pattern_description: "检测到多个 DAO 写操作不在同一事务中"
+keywords: ["transaction", "commit", "rollback", "dao", "write", "update", "insert"]
+good_example: |
+  with self._transaction() as conn:
+      self._order_dao.update_status(order_id, status, conn=conn)
+      self._user_dao.credit_balance(user_id, amount, conn=conn)
+bad_example: |
+  self._order_dao.update_status(order_id, status)
+  self._user_dao.credit_balance(user_id, amount)
+remediation: "将所有相关 DAO 写操作包裹在 transaction context manager 中"

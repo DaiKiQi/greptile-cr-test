@@ -1,0 +1,9 @@
+incident_id: "INC-2026-001"
+title: "支付重复扣款事故"
+severity: "P0"
+description: "由于退款接口缺乏幂等性检查，导致用户被重复扣款"
+root_cause: "refund_payment 函数没有检查是否已退款"
+affected_files: ["services/payment_service.py"]
+keywords: ["refund", "payment", "idempotent", "duplicate"]
+resolution: "增加幂等性校验，查询退款状态后再执行"
+occurred_at: "2026-03-15"
