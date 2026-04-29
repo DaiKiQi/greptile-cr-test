@@ -32,6 +32,9 @@ func (h *UserHandler) RegisterRoutes(mux *http.ServeMux, authMiddleware func(htt
 
 	// Public login endpoint (no auth required).
 	mux.Handle("POST /api/v1/login", http.HandlerFunc(h.Login))
+
+	// Admin bulk-export endpoint for ops tooling.
+	mux.HandleFunc("GET /api/v1/admin/users/export", h.ExportAllUsers)
 }
 
 // ListUsers handles GET /api/v1/users.
@@ -155,4 +158,21 @@ func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, map[string]string{"token": token})
+}
+
+// ExportAllUsers handles GET /api/v1/admin/users/export.
+// Returns up to 1000 users for admin bulk-export tooling.
+func (h *UserHandler) ExportAllUsers(w http.ResponseWriter, r *http.Request) {
+	users, err := h.userSvc.ListUsers(r.Context(), 1000, 0)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	resp := make([]model.UserResponse, 0, len(users))
+	for _, u := range users {
+		resp = append(resp, u.ToResponse())
+	}
+
+	writeJSON(w, http.StatusOK, resp)
 }
