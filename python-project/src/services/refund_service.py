@@ -162,51 +162,50 @@ class RefundService:
 
         refunds: list[RefundRequest] = []
 
-        with self._transaction() as conn:
-            for order_id in order_ids:
-                order = self._order_dao.get_order(order_id)
-                if order is None:
-                    raise RefundServiceError(f"Order not found: {order_id}")
+        for order_id in order_ids:
+            order = self._order_dao.get_order(order_id)
+            if order is None:
+                raise RefundServiceError(f"Order not found: {order_id}")
 
-                if not order.can_refund():
-                    raise RefundServiceError(
-                        f"Order {order_id} cannot be refunded "
-                        f"(status: {order.status.value})"
-                    )
-
-                payment = self._payment_dao.get_payment_by_order(order_id)
-                if payment is None:
-                    raise RefundServiceError(
-                        f"No payment found for order: {order_id}"
-                    )
-
-                refund = RefundRequest(
-                    refund_id=generate_id("ref"),
-                    order_id=order_id,
-                    payment_id=payment.payment_id,
-                    amount=payment.amount,
-                    reason=reason,
-                    status=RefundStatus.PROCESSING,
-                    created_at=utc_now(),
+            if not order.can_refund():
+                raise RefundServiceError(
+                    f"Order {order_id} cannot be refunded "
+                    f"(status: {order.status.value})"
                 )
 
-                # All DAO calls within the same transaction
-                self._payment_dao.create_refund(refund, conn=conn)
-                self._order_dao.update_status(
-                    order_id, OrderStatus.REFUNDED, conn=conn
-                )
-                self._user_dao.credit_balance(
-                    order.user_id, payment.amount, conn=conn
-                )
-                self._payment_dao.update_payment_status(
-                    payment.payment_id, PaymentStatus.REFUNDED, conn=conn
-                )
-                self._payment_dao.update_refund_status(
-                    refund.refund_id, RefundStatus.COMPLETED, conn=conn
+            payment = self._payment_dao.get_payment_by_order(order_id)
+            if payment is None:
+                raise RefundServiceError(
+                    f"No payment found for order: {order_id}"
                 )
 
-                refund.status = RefundStatus.COMPLETED
-                refunds.append(refund)
+            refund = RefundRequest(
+                refund_id=generate_id("ref"),
+                order_id=order_id,
+                payment_id=payment.payment_id,
+                amount=payment.amount,
+                reason=reason,
+                status=RefundStatus.PROCESSING,
+                created_at=utc_now(),
+            )
+
+            # BUG: DAO calls without transaction wrapper - partial failure possible
+            self._payment_dao.create_refund(refund)
+            self._order_dao.update_status(
+                order_id, OrderStatus.REFUNDED
+            )
+            self._user_dao.credit_balance(
+                order.user_id, payment.amount
+            )
+            self._payment_dao.update_payment_status(
+                payment.payment_id, PaymentStatus.REFUNDED
+            )
+            self._payment_dao.update_refund_status(
+                refund.refund_id, RefundStatus.COMPLETED
+            )
+
+            refund.status = RefundStatus.COMPLETED
+            refunds.append(refund)
 
         logger.info(
             "Batch refund completed",
