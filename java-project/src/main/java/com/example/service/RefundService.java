@@ -140,9 +140,6 @@ public class RefundService {
                 continue;
             }
 
-            // BUG: Each DAO call uses its own connection/transaction
-            // If updateStatus succeeds but updateRefundedAmount fails,
-            // the order is REFUNDED but payment is not updated
             orderDao.updateStatus(orderId, Order.Status.REFUNDED);
 
             paymentDao.updateRefundedAmount(payment.getPaymentId(),

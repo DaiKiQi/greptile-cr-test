@@ -189,7 +189,6 @@ class RefundService:
                 created_at=utc_now(),
             )
 
-            # BUG: DAO calls without transaction wrapper - partial failure possible
             self._payment_dao.create_refund(refund)
             self._order_dao.update_status(
                 order_id, OrderStatus.REFUNDED

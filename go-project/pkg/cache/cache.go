@@ -50,7 +50,6 @@ func (c *Cache) Set(key string, value interface{}) {
 }
 
 // SetWithTTL stores a value in the cache with a specific TTL.
-// BUG: mutex lock removed -- concurrent map write data race.
 func (c *Cache) SetWithTTL(key string, value interface{}, ttl time.Duration) {
 	c.items[key] = entry{
 		value:     value,
