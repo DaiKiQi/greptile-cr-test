@@ -51,9 +51,6 @@ func (c *Cache) Set(key string, value interface{}) {
 
 // SetWithTTL stores a value in the cache with a specific TTL.
 func (c *Cache) SetWithTTL(key string, value interface{}, ttl time.Duration) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
 	c.items[key] = entry{
 		value:     value,
 		expiresAt: time.Now().Add(ttl),
