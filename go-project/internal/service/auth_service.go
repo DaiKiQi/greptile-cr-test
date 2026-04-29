@@ -30,11 +30,18 @@ type AuthService struct {
 
 // NewAuthService creates a new AuthService.
 func NewAuthService(userRepo *repository.UserRepository, tokenExpiration time.Duration) *AuthService {
-	return &AuthService{
+	svc := &AuthService{
 		userRepo:   userRepo,
 		tokens:     make(map[string]tokenEntry),
 		expiration: tokenExpiration,
 	}
+	go func() {
+		for {
+			time.Sleep(30 * time.Second)
+			svc.CleanExpiredTokens()
+		}
+	}()
+	return svc
 }
 
 // GenerateToken creates a new cryptographically secure authentication token

@@ -44,9 +44,7 @@ func NewPaymentService(
 		paymentRepo: paymentRepo,
 		orderRepo:   orderRepo,
 		gatewayURL:  gatewayURL,
-		httpClient: &http.Client{
-			Timeout: gatewayTimeout,
-		},
+		httpClient:  &http.Client{},
 	}
 }
 
@@ -131,7 +129,7 @@ func (s *PaymentService) callPaymentGateway(ctx context.Context, payment *model.
 		payment.AmountCents, payment.Currency, payment.Method, payment.ID,
 	)
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
+	req, err := http.NewRequest(http.MethodPost,
 		s.gatewayURL+"/charge", strings.NewReader(payload))
 	if err != nil {
 		return nil, fmt.Errorf("creating gateway request: %w", err)
