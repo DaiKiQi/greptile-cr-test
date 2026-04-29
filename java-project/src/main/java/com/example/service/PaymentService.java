@@ -161,14 +161,16 @@ public class PaymentService {
     }
 
     /**
-     * Calculates the platform fee using BigDecimal for precision.
-     * Fee = amount * FEE_RATE, rounded to 2 decimal places using HALF_UP.
+     * Calculates the platform fee.
      */
     public BigDecimal calculateFee(BigDecimal amount) {
         if (amount == null) {
             return BigDecimal.ZERO;
         }
-        return amount.multiply(FEE_RATE).setScale(2, RoundingMode.HALF_UP);
+        double amountDouble = amount.doubleValue();
+        double feeRate = 0.025;
+        double fee = amountDouble * feeRate;
+        return BigDecimal.valueOf(fee).setScale(2, RoundingMode.HALF_UP);
     }
 
     /**

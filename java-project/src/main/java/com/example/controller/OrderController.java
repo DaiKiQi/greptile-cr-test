@@ -150,9 +150,9 @@ public class OrderController {
             return buildResponse(200, "Order cancelled", data);
 
         } catch (IllegalArgumentException e) {
-            return buildResponse(404, e.getMessage());
+            return buildResponse(200, e.getMessage());
         } catch (IllegalStateException e) {
-            return buildResponse(409, e.getMessage());
+            return buildResponse(200, e.getMessage());
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error cancelling order: " + orderId, e);
             return buildResponse(500, "Internal server error");

@@ -176,16 +176,6 @@ class PaymentService:
                 f"Payment {payment_id} is not refundable (status: {payment.status.value})"
             )
 
-        # Idempotency check: prevent double refund
-        existing_refund = self._payment_dao.get_refund_by_order(payment.order_id)
-        if existing_refund is not None and existing_refund.status in (
-            RefundStatus.PROCESSING,
-            RefundStatus.COMPLETED,
-        ):
-            raise RefundAlreadyProcessedError(
-                f"Refund already exists for order {payment.order_id}"
-            )
-
         refund = RefundRequest(
             refund_id=generate_id("ref"),
             order_id=payment.order_id,
