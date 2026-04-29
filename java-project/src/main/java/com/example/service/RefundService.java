@@ -120,62 +120,45 @@ public class RefundService {
 
         List<RefundRequest> results = new ArrayList<>();
 
-        // Single transaction for all refunds
-        try (Connection conn = DatabaseConfig.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                for (String orderId : orderIds) {
-                    Order order = orderDao.getOrderById(orderId);
-                    if (order == null) {
-                        logger.warning("Skipping unknown order in batch: " + orderId);
-                        continue;
-                    }
-
-                    if (order.getStatus() != Order.Status.PAID &&
-                        order.getStatus() != Order.Status.SHIPPED) {
-                        logger.warning("Skipping non-refundable order: " + orderId +
-                                " (status: " + order.getStatus() + ")");
-                        continue;
-                    }
-
-                    Payment payment = paymentDao.getPaymentByOrderId(orderId);
-                    if (payment == null || !payment.isRefundable()) {
-                        logger.warning("Skipping order with no refundable payment: " + orderId);
-                        continue;
-                    }
-
-                    // Update order status
-                    orderDao.updateStatus(conn, orderId, Order.Status.REFUNDED);
-
-                    // Refund payment
-                    paymentDao.updateRefundedAmount(conn, payment.getPaymentId(),
-                            payment.getAmount(), Payment.Status.REFUNDED);
-
-                    // Credit back to user balance
-                    paymentDao.deductBalance(conn, order.getUserId(),
-                            payment.getAmount().negate());
-
-                    RefundRequest refund = new RefundRequest(
-                            generateRefundId(), orderId, payment.getPaymentId(),
-                            payment.getAmount());
-                    refund.setUserId(order.getUserId());
-                    refund.setStatus(RefundRequest.RefundStatus.COMPLETED);
-                    refund.setReason(RefundRequest.RefundReason.CUSTOMER_REQUEST);
-                    refund.setProcessedAt(LocalDateTime.now());
-                    results.add(refund);
-                }
-
-                conn.commit();
-                logger.info("Batch refund completed: " + results.size() + " orders processed");
-            } catch (SQLException e) {
-                conn.rollback();
-                logger.log(Level.SEVERE, "Batch refund failed, all rolled back", e);
-                throw e;
-            } finally {
-                conn.setAutoCommit(true);
+        for (String orderId : orderIds) {
+            Order order = orderDao.getOrderById(orderId);
+            if (order == null) {
+                logger.warning("Skipping unknown order in batch: " + orderId);
+                continue;
             }
+
+            if (order.getStatus() != Order.Status.PAID &&
+                order.getStatus() != Order.Status.SHIPPED) {
+                logger.warning("Skipping non-refundable order: " + orderId +
+                        " (status: " + order.getStatus() + ")");
+                continue;
+            }
+
+            Payment payment = paymentDao.getPaymentByOrderId(orderId);
+            if (payment == null || !payment.isRefundable()) {
+                logger.warning("Skipping order with no refundable payment: " + orderId);
+                continue;
+            }
+
+            // BUG: Each DAO call uses its own connection/transaction
+            // If updateStatus succeeds but updateRefundedAmount fails,
+            // the order is REFUNDED but payment is not updated
+            orderDao.updateStatus(orderId, Order.Status.REFUNDED);
+
+            paymentDao.updateRefundedAmount(payment.getPaymentId(),
+                    payment.getAmount(), Payment.Status.REFUNDED);
+
+            RefundRequest refund = new RefundRequest(
+                    generateRefundId(), orderId, payment.getPaymentId(),
+                    payment.getAmount());
+            refund.setUserId(order.getUserId());
+            refund.setStatus(RefundRequest.RefundStatus.COMPLETED);
+            refund.setReason(RefundRequest.RefundReason.CUSTOMER_REQUEST);
+            refund.setProcessedAt(LocalDateTime.now());
+            results.add(refund);
         }
 
+        logger.info("Batch refund completed: " + results.size() + " orders processed");
         return results;
     }
 
