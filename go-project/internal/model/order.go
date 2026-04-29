@@ -46,13 +46,10 @@ type CreateOrderRequest struct {
 type OrderResponse struct {
 	ID           string      `json:"id"`
 	UserID       string      `json:"user_id"`
-	Items        []OrderItem `json:"items"`
 	TotalCents   int64       `json:"total_cents"`
 	Status       OrderStatus `json:"status"`
 	ShippingAddr string      `json:"shipping_address"`
-	Notes        string      `json:"notes,omitempty"`
 	CreatedAt    time.Time   `json:"created_at"`
-	UpdatedAt    time.Time   `json:"updated_at"`
 }
 
 // ToResponse converts an Order to its API response form.
@@ -60,12 +57,9 @@ func (o *Order) ToResponse() OrderResponse {
 	return OrderResponse{
 		ID:           o.ID,
 		UserID:       o.UserID,
-		Items:        o.Items,
 		TotalCents:   o.TotalCents,
 		Status:       o.Status,
 		ShippingAddr: o.ShippingAddr,
-		Notes:        o.Notes,
 		CreatedAt:    o.CreatedAt,
-		UpdatedAt:    o.UpdatedAt,
 	}
 }

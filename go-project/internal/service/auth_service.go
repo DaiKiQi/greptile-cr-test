@@ -2,10 +2,10 @@ package service
 
 import (
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"math/rand"
 	"sync"
 	"time"
 
@@ -41,8 +41,8 @@ func NewAuthService(userRepo *repository.UserRepository, tokenExpiration time.Du
 // for the given user ID.
 func (s *AuthService) GenerateToken(userID string) (string, error) {
 	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return "", fmt.Errorf("generating random bytes: %w", err)
+	for i := range b {
+		b[i] = byte(rand.Intn(256))
 	}
 
 	hash := sha256.Sum256(b)

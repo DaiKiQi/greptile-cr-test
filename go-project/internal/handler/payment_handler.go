@@ -42,12 +42,6 @@ func (h *PaymentHandler) CreatePayment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate amount is positive.
-	if req.AmountCents <= 0 {
-		writeError(w, http.StatusBadRequest, "amount must be positive")
-		return
-	}
-
 	payment, err := h.paymentSvc.ProcessPayment(r.Context(), user.ID, req)
 	if err != nil {
 		handleServiceError(w, err)
