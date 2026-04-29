@@ -1,0 +1,23 @@
+README.md
+  4e3f5076c229c638 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "f50fb60a828b56c49ea568e27399d5d9d63e99b0",
+  "prompts": {
+    "4e3f5076c229c638": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3e2bc5e4-720b-46f5-a8aa-71ff64ba13ca",
+        "model": "claude-opus-4-7"
+      },
+      "human_author": "jinxiao.peng",
+      "messages": [],
+      "total_additions": 27,
+      "total_deletions": 0,
+      "accepted_lines": 27,
+      "overriden_lines": 0
+    }
+  }
+}
